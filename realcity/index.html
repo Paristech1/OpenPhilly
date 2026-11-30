@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Slop Philadelphia Real City</title>
+<title>Philly Philly Real City</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Saira+Condensed:wght@500;700;800&display=swap">
@@ -141,9 +141,9 @@ body.pad-on #radar{bottom:calc(98px + env(safe-area-inset-bottom,0px))}
 
 <canvas id="c" tabindex="0" aria-label="3D view of Philadelphia"></canvas>
 
-<div id="loader"><div class="seal">PHL</div><h2>Slop<br>Philadelphia</h2><div id="loadStatus">Loading three.js…</div></div>
+<div id="loader"><div class="seal">PHL</div><h2>Philly<br>Philly</h2><div id="loadStatus">Loading three.js…</div></div>
 
-<header id="brand" class="hud glass"><div class="seal">PHL</div><div style="min-width:0"><h1>Slop Philadelphia</h1><p id="loc">Broad St</p></div></header>
+<header id="brand" class="hud glass"><div class="seal">PHL</div><div style="min-width:0"><h1>Philly Philly</h1><p id="loc">Broad St</p></div></header>
 
 <div id="tr" class="hud">
   <button id="btnMap" class="btn glass" aria-label="Open street atlas"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg><span>Map</span><kbd>M</kbd></button>
@@ -4453,7 +4453,7 @@ function disableReal(quiet) {
   REAL.hidden.forEach(o => { o.visible = true; }); REAL.hidden = [];
   if (REAL.root) scene.remove(REAL.root);
   REAL.on = false; if (REAL.fogD != null) scene.fog.density = REAL.fogD;
-  $('realAttr').hidden = true; refreshPanel(); if (!quiet) toast('Back to Slop Philadelphia');
+  $('realAttr').hidden = true; refreshPanel(); if (!quiet) toast('Back to Philly Philly');
 }
 // ---------------------------------------------------------------- places & HUD
 const TP = [
@@ -5182,7 +5182,7 @@ function* rcBuild(t, d) {
     else {
       if (SW > 0) rcStrip(W, P, n, cum, Y, { w: w + 2 * SW, mode: 'tile', tile: 3, dy: -0.045, skirt: true });
       const oc = ow && c !== 3 && c !== 4 ? ((ln || (c === 0 ? 3 : c === 6 ? 1 : 2)) >= 3 ? 4 : (ln || (c === 6 ? 1 : 2)) === 2 ? 5 : 6) : -1;
-      rcStrip(A, P, n, cum, Y, { w, mode: 'atlas', col: oc >= 0 ? oc : c <= 1 ? 0 : c === 2 ? 1 : c === 4 ? 3 : 2, flip: ow < 0, endCol: c <= 2 ? 3 : -1, endLen: c <= 1 ? 7 : 6, skirt: !brg && SW === 0, edge: !brg });
+      rcStrip(A, P, n, cum, Y, { w, cls: c, ow, ln, brg, tr, mode: 'atlas', col: oc >= 0 ? oc : c <= 1 ? 0 : c === 2 ? 1 : c === 4 ? 3 : 2, flip: ow < 0, endCol: c <= 2 ? 3 : -1, endLen: c <= 1 ? 7 : 6, skirt: !brg && SW === 0, edge: !brg });
     }
     if (tr) rcTrenchWalls(t, P, n, Y, w);
     if ((fl & 1) && c !== 5) rcMarkBridge(P, n, w / 2, Y);   // footpath bridges don't make the water drivable (teleports landed on them)
@@ -6626,10 +6626,10 @@ function rcHalfBloom(bp) {   // bloom is a blur: computing it at half resolution
 }
 
 // ---- graphics setting sticks (v18): a level picked in the menu is never auto-degraded, and is remembered between visits
-function rcPickQ(l) { quality.user = l; try { localStorage.setItem('slopQ', l); } catch (e) {} setQuality(l); }
+function rcPickQ(l) { quality.user = l; try { localStorage.setItem('ppQ', l); } catch (e) {} setQuality(l); }
 function rcRestoreQ() {
   if (RC.qRestored || !RC.bootDone) return; RC.qRestored = true;
-  let l = null; try { l = localStorage.getItem('slopQ'); } catch (e) {}
+  let l = null; try { l = localStorage.getItem('ppQ'); } catch (e) {}
   if (l === 'high' || l === 'medium' || l === 'low') { quality.user = l; if (quality.level !== l) setQuality(l, true); }
 }
 
@@ -6752,6 +6752,8 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 // ================================================================ realcity5.js
+// v27: the game is now Philly Philly; carry saved settings over from the old storage keys once
+try { for (const [a, b] of [['slopQ', 'ppQ'], ['slopPad', 'ppPad'], ['slopWx', 'ppWx'], ['slopCam', 'ppCam'], ['slopSafe', 'ppSafe']]) { const v = localStorage.getItem(a); if (v !== null && localStorage.getItem(b) === null) localStorage.setItem(b, v); localStorage.removeItem(a); } } catch (e) {}
 // v20 (Nov 9): on-foot overhaul + road realism. Loaded after realcity4.js, before boot().
 window.__hl = /[?&]hl\b/.test(location.search);
 window.__r5 = {
@@ -7581,8 +7583,8 @@ const PAD = {
   f: 0, s: 0, u: 0, boost: false, sprint: false, ui: false, menuI: 0, rep: 0, repDir: 0, lastSpd: 0, rumbleT: 0, warned: false,
   cfg: { invert: false, rumble: true, sens: 1 }
 };
-try { Object.assign(PAD.cfg, JSON.parse(localStorage.getItem('slopPad') || '{}')); } catch (e) {}
-const r6Save = () => { try { localStorage.setItem('slopPad', JSON.stringify(PAD.cfg)); } catch (e) {} };
+try { Object.assign(PAD.cfg, JSON.parse(localStorage.getItem('ppPad') || '{}')); } catch (e) {}
+const r6Save = () => { try { localStorage.setItem('ppPad', JSON.stringify(PAD.cfg)); } catch (e) {} };
 window.__pad = PAD;
 const R6_MODES = ['walk', 'drive', 'cycle', 'fly'];
 
@@ -7824,11 +7826,11 @@ const W7 = {
   base: null, rainOn: false, shadowOk: true, t: 0,
   cfg: { mode: 'normal', sound: true, wx: 'clear' }
 };
-try { Object.assign(W7.cfg, JSON.parse(localStorage.getItem('slopWx') || '{}')); } catch (e) {}
+try { Object.assign(W7.cfg, JSON.parse(localStorage.getItem('ppWx') || '{}')); } catch (e) {}
 if (!WX[W7.cfg.wx]) W7.cfg.wx = 'clear';
 if (!(W7.cfg.mode in WX_SPEED)) W7.cfg.mode = 'normal';
 W7.cur = W7.next = W7.cfg.wx;
-const r7Save = () => { W7.cfg.wx = W7.next; try { localStorage.setItem('slopWx', JSON.stringify(W7.cfg)); } catch (e) {} };
+const r7Save = () => { W7.cfg.wx = W7.next; try { localStorage.setItem('ppWx', JSON.stringify(W7.cfg)); } catch (e) {} };
 window.__wx = W7;
 if (window.__r5) window.__r5.player = () => ({ mode: P.mode, speed: P.speed, x: P.pos.x, z: P.pos.z, yaw: P.yaw, cam: camMode, sprint: !!keys.ShiftRight });
 const r7Smooth = k => k * k * (3 - 2 * k);
@@ -8131,7 +8133,7 @@ function r7Coronas(dt, t) {
 
 // ---------------------------------------------------------------- per-context camera (on foot / road vehicles / aircraft)
 const CAMX = { foot: null, road: null, air: null };
-try { Object.assign(CAMX, JSON.parse(localStorage.getItem('slopCam') || '{}')); } catch (e) {}
+try { Object.assign(CAMX, JSON.parse(localStorage.getItem('ppCam') || '{}')); } catch (e) {}
 const r7Ctx = m => m === 'walk' ? 'foot' : m === 'fly' ? 'air' : 'road';
 const r7Follow = id => FOLLOW.some(f => f.id === id);
 const r7BaseSetMode = setMode;
@@ -8141,10 +8143,10 @@ setMode = (m, quiet) => {
   r7BaseSetMode(m, quiet);
   const want = CAMX[r7Ctx(P.mode)];
   if (P.mode !== was && want && r7Follow(want) && r7Follow(camMode) && want !== camMode) { camMode = want; autoT = 0; refreshPanel(); }
-  try { localStorage.setItem('slopCam', JSON.stringify(CAMX)); } catch (e) {}
+  try { localStorage.setItem('ppCam', JSON.stringify(CAMX)); } catch (e) {}
 };
 const r7BaseSetCam = setCam;
-setCam = (id, idx) => { r7BaseSetCam(id, idx); if (r7Follow(id)) { CAMX[r7Ctx(P.mode)] = id; try { localStorage.setItem('slopCam', JSON.stringify(CAMX)); } catch (e) {} } };
+setCam = (id, idx) => { r7BaseSetCam(id, idx); if (r7Follow(id)) { CAMX[r7Ctx(P.mode)] = id; try { localStorage.setItem('ppCam', JSON.stringify(CAMX)); } catch (e) {} } };
 
 // ---------------------------------------------------------------- hooks
 const r7BaseSetTime = setTime;
@@ -8339,11 +8341,11 @@ const M8 = {
   phone: isTouch,
   safe: false,
   cap: 10,          // most city tiles a phone keeps (each built tile is ~25–30 MB of geometry)
-  crashKey: 'slopRun',
+  crashKey: 'ppRun',
 };
 try {   // the last visit never reached pagehide: the tab was killed (usually out of memory)
   if (M8.phone && sessionStorage.getItem(M8.crashKey) === '1') M8.safe = true;
-  if (localStorage.getItem('slopSafe') === '1') { M8.safe = true; localStorage.removeItem('slopSafe'); }
+  if (localStorage.getItem('ppSafe') === '1') { M8.safe = true; localStorage.removeItem('ppSafe'); }
   sessionStorage.setItem(M8.crashKey, '1');
   addEventListener('pagehide', () => { try { sessionStorage.removeItem(M8.crashKey); } catch (e) {} });
 } catch (e) {}
@@ -8424,7 +8426,7 @@ rcPackStream = function () {
 // lost graphics context (the GPU ran out of memory): reload once in safe mode instead of a frozen black screen
 renderer.domElement.addEventListener('webglcontextlost', e => {
   e.preventDefault();
-  try { localStorage.setItem('slopSafe', '1'); sessionStorage.removeItem(M8.crashKey); } catch (err) {}
+  try { localStorage.setItem('ppSafe', '1'); sessionStorage.removeItem(M8.crashKey); } catch (err) {}
   status('Graphics memory ran out. Restarting in lighter mode…');
   const ld = $('loader'); if (ld) ld.style.display = '';
   setTimeout(() => location.reload(), 1200);
@@ -9252,7 +9254,7 @@ function r10Trunk() {
 window.__r10 = { R10, grid: _r10Grid, slots: () => { let n = 0, v = 0; for (const t of RC.tiles.values()) if (t.r10s) { n += t.r10s.length; for (const im of t.r10) if (im.visible) v += im.count; } return { parked: n, drawn: v }; } };
 
 // ================================================================ realcity11.js
-// v26: techniques from gokayfem/glsl-studies (MIT) ported into the city's facade, roof and road shaders.
+// v26 (+ v27 review fixes): techniques from gokayfem/glsl-studies (MIT) ported into the city's facade, roof and road shaders.
 //   construction/08 Flemish brick bond + clay finish, wear/06 salt efflorescence, wear/16 water staining, wear/12 rust runoff,
 //   wear/13 lichen, construction/10 slate coursing, construction/14 cobblestones with water pooled in the joints.
 // The v24 facade material is patched in place: the brick block is replaced, ageing / roof / slate code is spliced in before the
@@ -9294,7 +9296,8 @@ const R11_BRICK = `#if TEX == 0
   float grit = r9n(vec2(fu, hy) * 70.0);
   vec3 mortarC = vec3(0.60, 0.57, 0.50) * (0.78 + 0.28 * grit) * 0.85;
   vec3 texC = mix(mortarC, brickC, bm);
-  wallC = mix(wallC * 0.96, texC, bAA);
+  vec3 farC = mix(wallC * 0.96, vec3(0.60, 0.57, 0.50) * 0.78, 0.2);   // area-weighted brick + mortar, so the fade has no tone step
+  wallC = mix(farC, texC, bAA);
   fH = (0.011 * (1.0 - exp(-max(-bd, 0.0) * 260.0)) + 0.002 * (fire - 0.5) - 0.0012 * pit) * bAA;
 }
 `;
@@ -9307,15 +9310,16 @@ float fSlope = (1.0 - fWall) * (1.0 - fRoof) * step(0.2, fN.y);
 {
   float age = 0.35 + 0.65 * fract(bId * 13.7);
   vec2 wp = vec2(fu, hy);
-  float masonry = (TEX == 0 || TEX == 3) ? 1.0 : 0.6;
-  // rising damp with a tide line; salt gathers on the front and blooms as powder
+    // rising damp with a tide line; salt gathers on the front and blooms as powder
   float tide = 0.45 + 0.55 * age + 0.5 * (r9n(vec2(fu * 0.9, bId * 40.0)) - 0.5) + 0.12 * sin(fu * 2.1 + bId * 9.0);
   float wetz = tide - hy;
   float front = exp(-pow((wetz - 0.04) / 0.16, 2.0));
-  float saltN = 0.5 * front + 0.55 * r9n(wp * vec2(7.0, 11.0) + bId * 30.0) + 0.1 * smoothstep(0.1, 0.6, wetz);
-  float veil = smoothstep(0.78, 1.02, saltN) * (0.4 + 0.6 * front) * step(0.0, hy) * fWall * masonry * step(wetz, 0.35);
+#if !defined(R9LO) && (TEX == 0 || TEX == 1 || TEX == 3)
+  float saltN = 0.55 * front + 0.4 * r9n(wp * vec2(9.0, 14.0) + bId * 30.0) + 0.25 * r9n(wp * 41.0 + bId * 3.0);
+  float veil = smoothstep(0.86, 1.06, saltN) * front * step(0.0, hy) * fWall;
+  wallC = mix(wallC, vec3(0.74, 0.72, 0.64), veil * 0.3);
+#endif
   wallC *= 1.0 - 0.18 * smoothstep(-0.05, 0.3, wetz) * fWall * step(0.0, hy);
-  wallC = mix(wallC, vec3(0.78, 0.75, 0.66), veil * 0.55);
   // rain runs off each sill and leaves ochre streaks down the wall beneath; some sills bleed rust
   float ds = mod(wy0 - fy, fHt);
   float colm = 1.0 - smoothstep(hw * 0.85, hw + 0.18, abs(wx));
@@ -9324,6 +9328,7 @@ float fSlope = (1.0 - fWall) * (1.0 - fRoof) * step(0.2, fN.y);
   float stain = on * notWin * colm * rs * age * (1.0 - smoothstep(0.1, 1.6, ds));
   wallC *= 1.0 - 0.22 * stain;
   wallC = mix(wallC, wallC * vec3(1.06, 0.96, 0.82), stain * 0.5);
+#ifndef R9LO
   float rustCell = step(0.9, cellR) * on * notWin * (1.0 - smoothstep(hw * 0.25, hw * 0.25 + 0.1, abs(wx))) * (1.0 - smoothstep(0.05, 1.1, ds));
   float rustN = smoothstep(0.35, 0.8, r9n(vec2(fu * 40.0, hy * 1.5 + bId * 9.0)));
   wallC = mix(wallC, vec3(0.34, 0.17, 0.08) * (0.8 + 0.4 * rustN), rustCell * rustN * 0.5);
@@ -9332,12 +9337,13 @@ float fSlope = (1.0 - fWall) * (1.0 - fRoof) * step(0.2, fN.y);
   float lichen = (TEX == 3 ? 1.0 : 0.0) * fWall * smoothstep(0.94, 1.04, colony) * smoothstep(2.0, 8.0, hy) * (1.0 - inWin) * age;
   wallC = mix(wallC, vec3(0.45, 0.5, 0.25) * (0.6 + 0.4 * r9n(wp * 30.0)), lichen * 0.35);
   fH += lichen * 0.002;
+#endif
 }
 #endif
 // flat roofs: tar membrane with seams, patches, a few reflective coatings, and ponding when it rains
 vec3 roofC = wallC * 0.62;
 if (fRoof > 0.5) {
-  float rr0 = bId * 6.2831;
+  float rr0 = 0.16022 + step(0.5, fract(bId * 3.7)) * 1.5708;
   vec2 rp = vFW.xz, rq = vec2(cos(rr0) * rp.x - sin(rr0) * rp.y, sin(rr0) * rp.x + cos(rr0) * rp.y);
   float rAA = clamp(1.0 - length(fwidth(rq)) * 8.0, 0.0, 1.0);
   vec3 tarC = mix(vec3(0.10, 0.10, 0.105), vec3(0.2, 0.195, 0.19), r9n(rq * 0.35 + bId * 9.0));
@@ -9383,49 +9389,65 @@ function r11PatchFacade(m, si) {
 }
 { const _s = rcStyleMats; rcStyleMats = function () { const first = !RC.smats, M = _s(); if (first) M.forEach((m, i) => r11PatchFacade(m, i)); return M; }; }
 
+// ---- surface codes per strip ---------------------------------------------------------------------------------------------
+// v27 review fix: v26 picked cobbles per pixel (district circle + world noise), so the change from asphalt to setts cut across
+// streets at random angles, and the junction end-pieces of major roads (atlas column 3) were cobbled too. Now each strip carries
+// its surface in the integer part of uv.x (the atlas repeats, so sampling is unchanged): K = code * 64 + round(width * 2).
+//   code 1 = setts; 2..7 = concrete one-way carriageway with code - 1 lanes; 8..11 = concrete two-way, code - 7 lanes each way.
+const R11_HOODS = [[1700, 100, 640], [1435, 815, 400]];   // Old City, Society Hill / Queen Village
+var rcSurfK = function (o, P, n) {
+  if (o.brg || o.tr || (o.cls !== 3 && o.cls !== 4)) return 0;
+  const mx = P[(n >> 1) * 2], mz = P[(n >> 1) * 2 + 1], hood = R11_HOODS.some(([x, z, r]) => Math.hypot(mx - x, mz - z) < r);
+  const h = rcHash(Math.round(mx * 3.1) * 7919 + Math.round(mz * 1.7));
+  const narrow = o.cls === 4 || o.w <= 6.5;
+  const p = hood ? (narrow ? 0.85 : o.w <= 9 ? 0.35 : 0) : (o.cls === 4 && o.w <= 6 ? 0.12 : 0);
+  return h < p ? 64 + Math.round(o.w * 2) : 0;
+};
+{ const _st = rcStrip; rcStrip = function (arr, P, n, cum, Yc, o) {
+  const u0 = arr.uv.length; _st(arr, P, n, cum, Yc, o);
+  if (o.mode !== 'atlas') return;
+  const K = rcSurfK(o, P, n); if (!K) return;
+  const uv = arr.uv; for (let i = u0; i < uv.length; i += 2) uv[i] += K;
+}; }
+
 // ---- cobblestones: setts in running courses, crowned and polished, water standing in the joints -----------------------------
-// Narrow lanes in Old City and Society Hill are always Belgian block; elsewhere about one lane in four, and the W8 streets in those districts.
 const R11_COBBLE = `float fH = aBig * 0.012 - aTar * 0.003;
-float cobM = 0.0, cobCrown = 0.0;
+float cobM = 0.0, cobCrown = 0.0, rcKind = 0.0, rcW = 0.0, rcU = 0.0;
+vec3 rpmE = vec3(0.0);
 #ifdef USE_MAP
-{
-  float cc = floor(vMapUv.x * 8.0);
-  bool nar = (cc > 2.5 && cc < 3.5) || (cc > 5.5 && cc < 6.5);
-  bool w8 = (cc > 1.5 && cc < 2.5) || cc > 6.5;
-  float hood = max(1.0 - smoothstep(560.0, 760.0, length(ap - vec2(1700.0, 100.0))), 1.0 - smoothstep(320.0, 480.0, length(ap - vec2(1435.0, 815.0))));
-  float pick = nar ? max(step(0.5, hood), step(0.78, surfNoise(ap * 0.0035 + 9.0))) : (w8 ? step(0.5, hood) * step(0.3, surfNoise(ap * 0.006 + 2.0)) : 0.0);
-  pick = max(pick, uCobAll);
-  if (pick > 0.5) {
-    float cW = nar ? (cc < 4.5 ? 5.0 : 6.0) : 8.0;
-    float cat = clamp((fract(vMapUv.x * 8.0) - 0.04) / 0.92, 0.0, 1.0);
-    vec2 cq = vec2(cat * cW, vMapUv.y * ${RC_TILEV.toFixed(1)});
-    float rowC = floor(cq.y / 0.15);
-    float xC = cq.x + 0.11 * mod(rowC, 2.0);
-    vec2 cid = vec2(floor(xC / 0.22), rowC);
-    float cs = surfHash(cid + 3.7);
-    vec2 cl = vec2(fract(xC / 0.22) - 0.5, fract(cq.y / 0.15) - 0.5) * vec2(0.22, 0.15);
-    float ca = (cs - 0.5) * 0.12; cl = mat2(cos(ca), sin(ca), -sin(ca), cos(ca)) * cl;
-    vec2 cqd = abs(cl) - vec2(0.098, 0.064) + 0.03;
-    float cd = length(max(cqd, 0.0)) + min(max(cqd.x, cqd.y), 0.0) - 0.03;
-    float cw = fwidth(cq.y) + fwidth(cq.x);
-    float cAA = clamp(1.0 - cw / 0.14, 0.0, 1.0);
-    float cm = 1.0 - smoothstep(-0.004, 0.004 + cw * 0.6, cd);
-    vec3 st = mix(vec3(0.29, 0.275, 0.27), vec3(0.50, 0.455, 0.41), cs);
-    st = mix(st, vec3(0.34, 0.37, 0.39), 0.7 * smoothstep(0.5, 0.78, cs));
-    st *= 0.88 + 0.25 * surfNoise(cq * 14.0 + cs * 7.0);
-    float crown = 1.0 - exp(-max(-cd, 0.0) * 22.0);
-    vec3 bed = vec3(0.12, 0.11, 0.105) + 0.06 * surfHash(floor(cq * 90.0));
-    float pool = smoothstep(0.4, 0.62, surfNoise(cq * 1.4 + 5.0) + 0.15 * surfNoise(cq * 7.0)) * smoothstep(0.1, 0.7, uWet);
-    bed = mix(bed, mix(uSkyHor, uSkyTop, 0.55) * uReflMix * 0.5 + bed * 0.4, pool);
-    vec3 cobC = mix(vec3(0.30, 0.27, 0.26), mix(bed, st * (0.78 + 0.35 * crown), cm), cAA);
-    float paint = smoothstep(0.32, 0.55, dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15)));
-    cobM = 1.0 - paint * 0.9;
-    diffuseColor.rgb = mix(diffuseColor.rgb, cobC, cobM);
-    fH = mix(fH, (crown * cm * 0.03 + 0.004 * surfNoise(cq * 30.)) * cAA, cobM);
-    cobCrown = crown * cm * cAA;
-  }
+{ float rk = floor(vMapUv.x); rcKind = floor(rk / 64.0 + 0.001); rcW = mod(rk, 64.0) * 0.5; rcU = fract(vMapUv.x); }
+if (abs(rcKind - 1.0) < 0.5 || uCobAll > 0.5) {
+  float cc = floor(rcU * 8.0);
+  float cW = rcKind > 0.5 ? rcW : (cc < 0.5 ? 17.5 : cc < 1.5 ? 12.0 : cc < 2.5 ? 8.0 : cc < 3.5 ? 5.0 : cc < 4.5 ? 13.0 : cc < 5.5 ? 9.0 : cc < 6.5 ? 6.0 : 8.0);
+  float cat = clamp((fract(rcU * 8.0) - 0.04) / 0.92, 0.0, 1.0);
+  vec2 cq = vec2(cat * cW, vMapUv.y * ${RC_TILEV.toFixed(1)});
+  float rowC = floor(cq.y / 0.15);
+  float xC = cq.x + 0.11 * mod(rowC, 2.0);
+  vec2 cid = vec2(floor(xC / 0.22), rowC);
+  float cs = surfHash(cid + 3.7);
+  vec2 cl = vec2(fract(xC / 0.22) - 0.5, fract(cq.y / 0.15) - 0.5) * vec2(0.22, 0.15);
+  float ca = (cs - 0.5) * 0.12; cl = mat2(cos(ca), sin(ca), -sin(ca), cos(ca)) * cl;
+  vec2 cqd = abs(cl) - vec2(0.098, 0.064) + 0.03;
+  float cd = length(max(cqd, 0.0)) + min(max(cqd.x, cqd.y), 0.0) - 0.03;
+  float cw = fwidth(cq.y) + fwidth(cq.x);
+  float cAA = clamp(1.0 - cw / 0.14, 0.0, 1.0);
+  float cm = 1.0 - smoothstep(-0.004, 0.004 + cw * 0.6, cd);
+  vec3 st = mix(vec3(0.29, 0.275, 0.27), vec3(0.50, 0.455, 0.41), cs);
+  st = mix(st, vec3(0.34, 0.37, 0.39), 0.7 * smoothstep(0.5, 0.78, cs));
+  st *= 0.88 + 0.25 * surfNoise(cq * 14.0 + cs * 7.0);
+  float crown = 1.0 - exp(-max(-cd, 0.0) * 22.0);
+  vec3 bed = vec3(0.12, 0.11, 0.105) + 0.06 * surfHash(floor(cq * 90.0));
+  float pool = smoothstep(0.4, 0.62, surfNoise(cq * 1.4 + 5.0) + 0.15 * surfNoise(cq * 7.0)) * smoothstep(0.1, 0.7, uWet);
+  bed = mix(bed, mix(uSkyHor, uSkyTop, 0.55) * uReflMix * 0.5 + bed * 0.4, pool);
+  vec3 cobC = mix(vec3(0.30, 0.27, 0.26), mix(bed, st * (0.78 + 0.35 * crown), cm), cAA);
+  float paint = smoothstep(0.32, 0.55, dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15)));
+  cobM = 1.0 - paint * 0.9;
+  diffuseColor.rgb = mix(diffuseColor.rgb, cobC, cobM);
+  fH = mix(fH, (crown * cm * 0.03 + 0.004 * surfNoise(cq * 30.0)) * cAA, cobM);
+  cobCrown = crown * cm * cAA;
 }
-#endif`;
+#endif
+// r12-surface`;
 {
   const _r11M = rcMats;
   rcMats = function () {
@@ -9436,14 +9458,256 @@ float cobM = 0.0, cobCrown = 0.0;
       a.onBeforeCompile = sh => {
         base(sh);
         sh.uniforms.uCobAll = R11.cobAll;
-        sh.fragmentShader = sh.fragmentShader.replace('uniform float uLamps;', 'uniform float uLamps;\nuniform float uCobAll;').replace('float fH = aBig * 0.012 - aTar * 0.003;', R11_COBBLE)
-          .replace('#include <lights_fragment_begin>', 'material.roughness = mix(material.roughness, 0.8 - 0.3 * cobCrown, cobM);\n#include <lights_fragment_begin>');
+        sh.fragmentShader = sh.fragmentShader.replace('uniform float uLamps;', 'uniform float uLamps;\nuniform float uCobAll;')
+          // the v24 puddle pass reads the atlas column: strip the surface code first
+          .replace('float ac = floor(vMapUv.x * 8.0), at = clamp((fract(vMapUv.x * 8.0) - 0.04) / 0.92, 0.0, 1.0)', 'float ac = floor(fract(vMapUv.x) * 8.0), at = clamp((fract(fract(vMapUv.x) * 8.0) - 0.04) / 0.92, 0.0, 1.0)')
+          .replace('float fH = aBig * 0.012 - aTar * 0.003;', R11_COBBLE)
+          // min(): a puddle's gloss (set just before) wins over the stones' roughness
+          .replace('#include <lights_fragment_begin>', 'material.roughness = mix(material.roughness, min(material.roughness, 0.8 - 0.3 * cobCrown), cobM);\n#include <lights_fragment_begin>');
       };
     }
     return M;
   };
 }
 window.__r11 = { R11 };
+
+// ================================================================ realcity12.js
+// v27 (Nov 29): freeways, expressways and boulevards.
+// Surface: motorways and their ramps (I-95, I-676, I-76) are jointed concrete with their own marking layout: paved shoulders
+// with rumble strips, edge lines, 3 m / 9 m skip lines between lanes, raised reflective markers that catch the light at night,
+// tyre polish and oil down each lane, sealed transverse joints, patched and cracked slabs. Traffic drives the same lanes.
+// Roadside: tall lights on the outer side (on the parapet of the viaduct), W-beam guardrail, girders under the elevated decks,
+// grass medians between divided carriageways, kerbed and tree-lined on boulevards.
+
+const R12 = { lo: !!isTouch, mat: null, grass: null };
+const R12_COL = { rail: new THREE.Color('#a4a9ae'), post: new THREE.Color('#6d7277'), kerb: new THREE.Color('#b9b3a8'), gird: new THREE.Color('#8f8b84') };
+
+// lane layout of a carriageway, shared by the shader (same arithmetic) and traffic
+function r12Layout(w, ow, ln) {
+  const W = Math.round(w * 2) / 2, two = !ow;
+  if (two) {
+    const Wc = W / 2; let n = ln ? Math.max(1, Math.round(ln / 2)) : Math.max(1, Math.floor((Wc - 1.6) / 3.6 + 1e-3)); n = Math.min(4, n);
+    const lw = Math.min(3.6, (Wc - 0.6) / n), sp = Wc - n * lw, Rs = Math.min(3, Math.max(0.3, sp * 0.75));
+    return { W, two, n, lw, Rs, Ls: sp - Rs };
+  }
+  let n = ln && ln * 3.3 + 1.0 <= W ? ln : Math.max(1, Math.floor((W - 2.6) / 3.6 + 1e-3)); n = Math.min(6, n);
+  const lw = Math.min(3.6, (W - 1.0) / n), sp = W - n * lw, Rs = Math.min(3, Math.max(0.5, sp * 0.62));
+  return { W, two, n, lw, Rs, Ls: sp - Rs };
+}
+{ const _k = rcSurfK; rcSurfK = function (o, P, n) {
+  if (o.cls === 0 || (o.cls === 6 && o.ow)) { const L = r12Layout(o.w, o.ow, o.ln); return (L.two ? 7 + L.n : 1 + L.n) * 64 + Math.round(o.w * 2); }
+  return _k(o, P, n);
+}; }
+
+const R12_CONC = `// r12-surface
+float rcConc = step(1.5, rcKind), rcRough = 0.8;
+#ifdef USE_MAP
+if (rcConc > 0.5) {
+  float two = step(7.5, rcKind), nL = two > 0.5 ? rcKind - 7.0 : rcKind - 1.0;
+  float W = rcW, t = clamp((fract(rcU * 8.0) - 0.04) / 0.92, 0.0, 1.0), lx = t * W, s = vMapUv.y * ${RC_TILEV.toFixed(1)};
+  float Wc = two > 0.5 ? W * 0.5 : W, x = two > 0.5 ? min(lx, W - lx) : lx;                 // metres from this carriageway's right edge
+  float lw = two > 0.5 ? min(3.6, (Wc - 0.6) / nL) : min(3.6, (W - 1.0) / nL);
+  float sp = Wc - nL * lw, Rs = two > 0.5 ? clamp(sp * 0.75, 0.3, 3.0) : clamp(sp * 0.62, 0.5, 3.0), Ls = sp - Rs;
+  float xl = x - Rs, Lt = nL * lw;
+  float inL = step(0.0, xl) * step(xl, Lt);
+  float li = clamp(floor(xl / lw), 0.0, nL - 1.0), lp = xl - (li + 0.5) * lw;
+  float aw = max(max(fwidth(lx), fwidth(s)), 0.002);                                         // metres per pixel
+  float side = two > 0.5 && lx > W * 0.5 ? 17.0 : 0.0;
+  // ---- jointed concrete slabs, one per lane, joints skewed across the carriageway
+  float sk = s + 0.11 * xl, si = floor(sk / 4.6), sf = fract(sk / 4.6) * 4.6;
+  float slabH = surfHash(vec2(li + side, si) + 5.3), slabH2 = fract(slabH * 7.31);
+  vec3 conc = vec3(0.29, 0.285, 0.265) * (0.84 + 0.22 * slabH) * (0.9 + 0.2 * aBig);
+  conc *= 0.96 + 0.08 * surfNoise(ap * 2.3 + slabH * 9.0);
+  float wheel = exp(-pow((abs(lp) - 0.9) / 0.32, 2.0)), oil = exp(-pow(lp / 0.32, 2.0));
+  conc *= 1.0 - inL * (0.10 * wheel + 0.16 * oil * (0.55 + 0.45 * surfNoise(vec2(s * 0.35, lp * 2.0))));
+  float tAA = clamp(1.0 - aw / 0.012, 0.0, 1.0);
+  conc *= 1.0 - 0.06 * tAA * step(0.55, fract(lx / 0.019)) * (1.0 - wheel * 0.7);           // tining, polished off in the wheel paths
+  float jAA = clamp(1.0 - aw / 0.09, 0.0, 1.0), jW = 0.008 + aw * 0.7;
+  float tj = (1.0 - smoothstep(0.0, jW, min(sf, 4.6 - sf))) * inL;
+  float lj = (1.0 - smoothstep(0.0, jW, abs(xl - floor(xl / lw + 0.5) * lw))) * step(0.5, xl / lw) * step(xl / lw, nL - 0.5);
+  float crk = step(0.86, slabH2) * (1.0 - smoothstep(0.0, 0.006 + aw * 0.8, abs(sf - 2.3 - 1.1 * lp / lw * 2.0 + 0.4 * (surfNoise(vec2(s * 3.0, lp * 3.0)) - 0.5))));
+  conc = mix(conc, vec3(0.035, 0.034, 0.036), clamp(tj + lj, 0.0, 1.0) * jAA * 0.85);
+  conc = mix(conc, conc * 0.55, crk * inL * jAA);
+  float patchA = step(0.985, slabH) * inL;
+  vec3 asph = vec3(0.042, 0.041, 0.043) * (0.82 + 0.3 * aBig + 0.12 * ag2) * mix(1.0, 0.8 + aGr * 0.4, gAA * 0.6);
+  conc = mix(conc, asph * 2.2 + conc * 0.25, patchA);
+  // ---- shoulders: asphalt, with milled rumble strips beside the edge lines
+  float shR = 1.0 - step(0.0, xl), shL = step(Lt, xl) * (1.0 - two);
+  vec3 col = mix(conc, asph * vec3(0.98, 0.98, 1.0), max(shR, shL));
+  float rAA = clamp(1.0 - aw / 0.06, 0.0, 1.0);
+  float rum = (step(1.0, Rs) * step(-0.78, xl) * step(xl, -0.32) + shL * step(0.9, Ls) * step(Lt + 0.3, xl) * step(xl, Lt + 0.66)) * step(0.5, fract(s / 0.3));
+  col *= 1.0 - 0.45 * rum * rAA;
+  // ---- markings: edge lines, skip lines, centre double yellow on a two-way
+  vec3 Wp = vec3(0.66, 0.65, 0.6), Yp = vec3(0.6, 0.38, 0.035);
+  float pAA = aw * 0.75;
+  float eR = (1.0 - smoothstep(0.075, 0.075 + pAA, abs(xl + 0.09)));
+  float eL = (1.0 - two) * (1.0 - smoothstep(0.075, 0.075 + pAA, abs(xl - Lt - 0.09)));
+  float kk = floor(xl / lw + 0.5), dk = abs(xl - kk * lw), inner = step(0.5, kk) * step(kk, nL - 0.5);
+  float dash = step(fract(s / 12.0 + side * 0.01), 0.25);
+  float skip = inner * dash * (1.0 - smoothstep(0.06, 0.06 + pAA, dk));
+  float dyel = two * (1.0 - smoothstep(0.06, 0.06 + pAA, abs(abs(lx - W * 0.5) - 0.13)));
+  float worn = 1.0 - 0.35 * smoothstep(0.4, 0.9, surfNoise(vec2(s * 0.6, lx * 3.0)));
+  col = mix(col, Wp * worn, clamp(eR + skip, 0.0, 1.0));
+  col = mix(col, Yp * worn, clamp(eL + dyel, 0.0, 1.0));
+  // ---- raised reflective markers in the gaps between dashes (white) and along the yellow edge (amber)
+  float mS = max(0.05, aw * 0.9);
+  float mw = inner * (1.0 - step(mS, dk)) * (1.0 - step(mS, abs(fract(s / 12.0 + side * 0.01) - 0.625) * 12.0));
+  float ma = (1.0 - two) * (1.0 - step(mS, abs(xl - Lt - 0.35))) * (1.0 - step(mS, abs(fract(s / 12.0) - 0.125) * 12.0));
+  col = mix(col, vec3(0.75), mw); col = mix(col, vec3(0.8, 0.5, 0.05), ma);
+  rpmE = (vec3(1.0, 0.97, 0.9) * mw + vec3(1.0, 0.6, 0.08) * ma) * (0.05 + 1.6 * uLamps) * min(1.0, 0.05 / mS);
+  diffuseColor.rgb = col;
+  fH = (0.02 * (1.0 - rum * rAA) - 0.006 * clamp(tj + lj, 0.0, 1.0) * jAA) + aBig * 0.006;
+  rcRough = mix(mix(0.74, 0.62, inL * wheel), 0.9, max(shR, shL));
+  rcRough = mix(rcRough, 0.55, clamp(eR + skip + eL + dyel, 0.0, 1.0));
+}
+#endif`;
+{
+  const _r12M = rcMats;
+  rcMats = function () {
+    const first = !RC.mats, M = _r12M();
+    if (first) {
+      const a = M.asphalt, base = a.onBeforeCompile;
+      a.customProgramCacheKey = () => 'r12road';
+      a.onBeforeCompile = sh => {
+        base(sh);
+        let f = sh.fragmentShader;
+        const rep = (x, y) => { if (!f.includes(x)) console.warn('r12: anchor missing', x.slice(0, 40)); f = f.replace(x, y); };
+        rep('// r12-surface', R12_CONC);
+        // the v24 puddle pass: no gutter pans, manholes or kerb inlets on a freeway; true carriageway width
+        rep('float lx = at * W, ed = min(lx, W - lx);', 'if (rcKind > 1.5) W = rcW;\n  float lx = at * W, ed = min(lx, W - lx);');
+        rep('float gutter = 1.0 - smoothstep(0.0, 0.75, ed);', 'float gutter = (1.0 - smoothstep(0.0, 0.75, ed)) * (1.0 - 0.8 * step(1.5, rcKind));');
+        rep('if (ac < 2.5 || (ac > 3.5 && ac < 5.5)) {', 'if (rcKind < 1.5 && (ac < 2.5 || (ac > 3.5 && ac < 5.5))) {');
+        rep('if (ac != 3.0 && dh < 0.7) {', 'if (rcKind < 1.5 && ac != 3.0 && dh < 0.7) {');
+        rep('#include <lights_fragment_begin>', 'material.roughness = mix(material.roughness, min(material.roughness, rcRough), rcConc);\n#include <lights_fragment_begin>');
+        rep('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += rpmE;');
+        sh.fragmentShader = f;
+      };
+    }
+    return M;
+  };
+}
+
+// ---- traffic keeps to the painted lanes, off the shoulders
+function r12Pk(EL) {
+  for (const e of EL) {
+    if (!e.rd || !(e.c === 0 || (e.c === 6 && e.ow))) continue;
+    const L = r12Layout(e.w, e.ow, e.ln), h = e.w / 2, k = e.w / L.W;
+    e.rd.pk = L.two ? { lo: -h + L.Rs * k, hi: h - L.Rs * k } : { lo: -h + L.Ls * k, hi: h - L.Rs * k };
+  }
+}
+
+// ---- roadside furniture, per tile
+function* r12Roadside(t, EL) {
+  const buf = new RCBuf(), K = r5Kit(), rp = [0, 0, 0, 0, 0, 0], lamps = [], pools = [], trees = [];
+  const G = { pos: [], nor: [], idx: [] };
+  const gquad = (a, b, c, d) => { const o = G.pos.length / 3; G.pos.push(...a, ...b, ...c, ...d); G.nor.push(0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0); G.idx.push(o, o + 2, o + 1, o, o + 3, o + 2); };
+  const atJn = (e, s, pad = 2) => e.js && e.js.some(j => Math.abs(j[0] - s) < j[1] + pad);
+  let ei = 0;
+  for (const e of EL) {
+    const c = e.c, h = e.w / 2, hwy = c === 0 || (c === 6 && e.ow);
+    if (!(hwy || c === 1 || c === 2) || e.n < 2 || e.L < 25) continue;
+    const dir = e.ow < 0 ? -1 : 1;
+    const rgt = q => [-q[3] * dir, q[2] * dir];   // right of the direction of travel
+    // ---- lights: outer side, every ~52 m; on the viaduct they stand on the parapet
+    if (hwy && !e.tr && e.L > 50) {
+      for (let s = 8 + rcHash(ei * 97 + t.i * 13 + t.j) * 40; s < e.L - 6; s += 52) {
+        if (atJn(e, s, 4)) continue;
+        const q = rcRoadPoint(e, s, rp), [rx, rz] = rgt(q), off = e.brg ? h + 0.15 : h + 1.7;
+        const x = q[0] + rx * off, z = q[1] + rz * off;
+        if (rcTrenchCov(x, z) || (RC.deckFn && RC.deckFn(x, z) !== null)) continue;
+        if (!e.brg && (isWater(x, z) || r5Blocked(x, z, rcH(x, z)))) continue;
+        if (r5NearOther(x, z, q[4], e, 0.8, 2.5)) continue;
+        const y = e.brg ? q[4] + 0.9 : Math.min(rcH(x, z), q[4]) - 0.05, sc = 1.45, tx = -rx, tz = -rz;
+        lamps.push([x, y, z, Math.atan2(-tz, tx), sc, '#8d9399']);
+        pools.push([x + tx * 2.8 * sc, q[4] + 0.07, z + tz * 2.8 * sc, 24]);
+      }
+    }
+    // ---- W-beam guardrail on the outer edge of at-grade freeway
+    if (hwy && !e.brg && !e.tr) {
+      const step = R12.lo ? 8 : 4; let prev = null;
+      for (let s = 2; s < e.L - 2; s += step) {
+        const q = rcRoadPoint(e, s, rp), [rx, rz] = rgt(q), off = h + 0.75, x = q[0] + rx * off, z = q[1] + rz * off;
+        const ok = !atJn(e, s, 3) && !isWater(x, z) && !r5NearOther(x, z, q[4], e, 0.9, 2.5) && !rcTrenchCov(x, z);
+        if (!ok) { prev = null; continue; }
+        const y = q[4], g = Math.min(rcH(x, z), y);
+        r5Box(buf, x, z, q[2], q[3], 0.08, 0.075, g - 0.3, y + 0.62, R12_COL.post);
+        if (prev && Math.hypot(prev[0] - x, prev[1] - z) < step * 1.6) {
+          const ox = rx * 0.12, oz = rz * 0.12, [px, pz, py] = prev;
+          buf.quad([px - ox, py + 0.48, pz - oz], [x - ox, y + 0.48, z - oz], [x - ox * 1.6, y + 0.64, z - oz * 1.6], [px - ox * 1.6, py + 0.64, pz - oz * 1.6], R12_COL.rail);
+          buf.quad([px - ox * 1.6, py + 0.64, pz - oz * 1.6], [x - ox * 1.6, y + 0.64, z - oz * 1.6], [x - ox, y + 0.8, z - oz], [px - ox, py + 0.8, pz - oz], R12_COL.rail);
+        }
+        prev = [x, z, y];
+      }
+    }
+    // ---- girders under the elevated decks (the deck slab underside sits 1.05 m below the road surface)
+    if (hwy && e.brg && !e.tr) {
+      const P = e.P, Y = e.Y, nG = Math.max(3, Math.round(e.w / 3.2)), D = 1.05, GD = 1.25;
+      for (let i = 0; i < e.n - 1; i++) {
+        const ax = P[2 * i], az = P[2 * i + 1], bx = P[2 * i + 2], bz = P[2 * i + 3], l = Math.hypot(bx - ax, bz - az); if (l < 0.5) continue;
+        const ya = Y[i] - D, yb = Y[i + 1] - D;
+        if (ya - GD - rcH(ax, az) < 1.2 || yb - GD - rcH(bx, bz) < 1.2) continue;
+        if (RC.deckFn && (RC.deckFn(ax, az) !== null || RC.deckFn(bx, bz) !== null)) continue;
+        const nx = -(bz - az) / l, nz = (bx - ax) / l;
+        for (let k = 0; k < nG; k++) {
+          const o = -h + 0.9 + k * (e.w - 1.8) / (nG - 1);
+          for (const w of [-0.2, 0.2]) { const oo = o + w;
+            r5Wall(buf, [ax + nx * oo, az + nz * oo], [bx + nx * oo, bz + nz * oo], ya - GD, ya, yb - GD, yb, R12_COL.gird); }
+          buf.quad([ax + nx * (o - 0.2), ya - GD, az + nz * (o - 0.2)], [bx + nx * (o - 0.2), yb - GD, bz + nz * (o - 0.2)], [bx + nx * (o + 0.2), yb - GD, bz + nz * (o + 0.2)], [ax + nx * (o + 0.2), ya - GD, az + nz * (o + 0.2)], R12_COL.gird);
+        }
+      }
+    }
+    // ---- medians between divided carriageways: grass, kerbed and tree-lined on boulevards
+    if (e.ow && !e.brg && !e.tr && c <= 2 && e.L > 30) {
+      const S = 6, samp = [];
+      for (let s = 0; s <= e.L; s += S) {
+        const q = rcRoadPoint(e, Math.min(s, e.L), rp).slice(), [rx, rz] = rgt(q), lx = -rx, lz = -rz;
+        let g = 0;
+        if (!atJn(e, s, 1)) for (let d = 0.8; d < 32; d += 0.7) { if (r5NearOther(q[0] + lx * (h + d), q[1] + lz * (h + d), q[4], e, 0.05, 1.5)) { g = d; break; } }
+        samp.push({ q, lx, lz, g: g > 2.2 ? g : 0, s });
+      }
+      const blvd = c !== 0, inn = blvd ? 0.3 : 0.85;
+      for (let i = 0; i < samp.length - 1; i++) {
+        const A = samp[i], B = samp[i + 1];
+        if (!A.g || !B.g || Math.abs(A.g - B.g) > 4) continue;
+        const ya = A.q[4] + (blvd ? 0.14 : -0.03), yb = B.q[4] + (blvd ? 0.14 : -0.03);
+        const p = (S0, o) => [S0.q[0] + S0.lx * (h + o), S0.q[1] + S0.lz * (h + o)];
+        const a0 = p(A, inn), b0 = p(B, inn), a1 = p(A, A.g / 2 + 0.03), b1 = p(B, B.g / 2 + 0.03);
+        if (A.g / 2 - inn > 0.3) gquad([a0[0], ya, a0[1]], [b0[0], yb, b0[1]], [b1[0], yb, b1[1]], [a1[0], ya, a1[1]]);
+        if (blvd) {   // kerb: face and a 0.25 m top
+          const ka = p(A, 0.05), kb = p(B, 0.05);
+          r5Wall(buf, ka, kb, A.q[4] - 0.05, ya + 0.01, B.q[4] - 0.05, yb + 0.01, R12_COL.kerb);
+          buf.quad([ka[0], ya + 0.01, ka[1]], [kb[0], yb + 0.01, kb[1]], [b0[0], yb + 0.01, b0[1]], [a0[0], ya + 0.01, a0[1]], R12_COL.kerb);
+          if (A.g > 5.5 && i > 0 && samp[i - 1].g && i % 2 === 0) {
+            const m = p(A, A.g / 2), reg = RC_REG(m[0], m[1]);
+            if (!rcTreeBlocked(m[0], m[1]) && !isWater(m[0], m[1])) trees.push({ x: m[0], z: m[1], y: ya - 0.05, sp: reg === 'ne' || reg === 'north' ? 'locust' : 'plane', sc: 0.95 });
+          }
+        }
+      }
+    }
+    if ((++ei & 15) === 0 && rcSlice()) { yield; RC._ts = performance.now(); }
+  }
+  // ---- meshes
+  const push = (m, far, x, z) => { scene.add(m); t.meshes.push(m); if (far) ST.chunks.push({ m, x, z, far }); };
+  if (buf.nv) { if (!R12.mat) R12.mat = new THREE.MeshStandardMaterial({ color: '#ffffff', vertexColors: true, roughness: 0.55, metalness: 0.35, side: THREE.DoubleSide }); const m = buf.mesh(R12.mat); m.receiveShadow = true; push(m); }
+  if (G.pos.length) {
+    if (!R12.grass) R12.grass = grassMat('#566a37');
+    const uv = new Float32Array(G.pos.length / 3 * 2), m = rcMesh(G.pos, G.idx, R12.grass, false, G.nor, Array.from(uv)); m.receiveShadow = true; push(m);
+  }
+  const D = new THREE.Object3D(), col = new THREE.Color(), cells = new Map();
+  lamps.forEach((L, i) => { const k = Math.floor(L[0] / 400) + ',' + Math.floor(L[2] / 400); let C = cells.get(k); if (!C) cells.set(k, C = { lamp: [], pool: [], x: (Math.floor(L[0] / 400) + 0.5) * 400, z: (Math.floor(L[2] / 400) + 0.5) * 400 }); C.lamp.push(L); C.pool.push(pools[i]); });
+  for (const C of cells.values()) {
+    const im = new THREE.InstancedMesh(K.lamp, K.lampMat, C.lamp.length);
+    C.lamp.forEach((L, i) => { D.position.set(L[0], L[1], L[2]); D.rotation.set(0, L[3], 0); D.scale.setScalar(L[4]); D.updateMatrix(); im.setMatrixAt(i, D.matrix); im.setColorAt(i, col.set(L[5])); });
+    im.userData.keepGeo = true; im.computeBoundingSphere(); im.matrixAutoUpdate = false; push(im, 620, C.x, C.z);
+    const pm = new THREE.InstancedMesh(K.pool, K.poolMat, C.pool.length);
+    C.pool.forEach((L, i) => { D.position.set(L[0], L[1], L[2]); D.rotation.set(0, 0, 0); D.scale.set(L[3], 1, L[3]); D.updateMatrix(); pm.setMatrixAt(i, D.matrix); });
+    pm.userData.keepGeo = true; pm.computeBoundingSphere(); pm.matrixAutoUpdate = false; push(pm, 420, C.x, C.z);
+    if (typeof r7LampCoronas === 'function') { const cor = r7LampCoronas(C.lamp); if (cor) push(cor, 900, C.x, C.z); }
+  }
+  if (trees.length) for (const m of rcTreeMeshesG(trees, t.i * 1931 + t.j * 7, [])) { scene.add(m); t.meshes.push(m); yield; RC._ts = performance.now(); }
+}
+{ const _s = r5Street; r5Street = function* (t, EL) { r12Pk(EL); yield* _s(t, EL); RC.phase = 'roadside'; yield* r12Roadside(t, EL); }; }
+window.__r12 = { R12, layout: r12Layout };
 
 boot();
 </script>

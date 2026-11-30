@@ -1,4 +1,4 @@
-# Slop Philadelphia — build spec
+# Philly Philly — build spec
 
 Philadelphia remix of mrdoob's Slop New York (MIT). Single self-contained three.js page.
 

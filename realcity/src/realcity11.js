@@ -1,4 +1,4 @@
-// v26: techniques from gokayfem/glsl-studies (MIT) ported into the city's facade, roof and road shaders.
+// v26 (+ v27 review fixes): techniques from gokayfem/glsl-studies (MIT) ported into the city's facade, roof and road shaders.
 //   construction/08 Flemish brick bond + clay finish, wear/06 salt efflorescence, wear/16 water staining, wear/12 rust runoff,
 //   wear/13 lichen, construction/10 slate coursing, construction/14 cobblestones with water pooled in the joints.
 // The v24 facade material is patched in place: the brick block is replaced, ageing / roof / slate code is spliced in before the
@@ -40,7 +40,8 @@ const R11_BRICK = `#if TEX == 0
   float grit = r9n(vec2(fu, hy) * 70.0);
   vec3 mortarC = vec3(0.60, 0.57, 0.50) * (0.78 + 0.28 * grit) * 0.85;
   vec3 texC = mix(mortarC, brickC, bm);
-  wallC = mix(wallC * 0.96, texC, bAA);
+  vec3 farC = mix(wallC * 0.96, vec3(0.60, 0.57, 0.50) * 0.78, 0.2);   // area-weighted brick + mortar, so the fade has no tone step
+  wallC = mix(farC, texC, bAA);
   fH = (0.011 * (1.0 - exp(-max(-bd, 0.0) * 260.0)) + 0.002 * (fire - 0.5) - 0.0012 * pit) * bAA;
 }
 `;
@@ -53,15 +54,16 @@ float fSlope = (1.0 - fWall) * (1.0 - fRoof) * step(0.2, fN.y);
 {
   float age = 0.35 + 0.65 * fract(bId * 13.7);
   vec2 wp = vec2(fu, hy);
-  float masonry = (TEX == 0 || TEX == 3) ? 1.0 : 0.6;
-  // rising damp with a tide line; salt gathers on the front and blooms as powder
+    // rising damp with a tide line; salt gathers on the front and blooms as powder
   float tide = 0.45 + 0.55 * age + 0.5 * (r9n(vec2(fu * 0.9, bId * 40.0)) - 0.5) + 0.12 * sin(fu * 2.1 + bId * 9.0);
   float wetz = tide - hy;
   float front = exp(-pow((wetz - 0.04) / 0.16, 2.0));
-  float saltN = 0.5 * front + 0.55 * r9n(wp * vec2(7.0, 11.0) + bId * 30.0) + 0.1 * smoothstep(0.1, 0.6, wetz);
-  float veil = smoothstep(0.78, 1.02, saltN) * (0.4 + 0.6 * front) * step(0.0, hy) * fWall * masonry * step(wetz, 0.35);
+#if !defined(R9LO) && (TEX == 0 || TEX == 1 || TEX == 3)
+  float saltN = 0.55 * front + 0.4 * r9n(wp * vec2(9.0, 14.0) + bId * 30.0) + 0.25 * r9n(wp * 41.0 + bId * 3.0);
+  float veil = smoothstep(0.86, 1.06, saltN) * front * step(0.0, hy) * fWall;
+  wallC = mix(wallC, vec3(0.74, 0.72, 0.64), veil * 0.3);
+#endif
   wallC *= 1.0 - 0.18 * smoothstep(-0.05, 0.3, wetz) * fWall * step(0.0, hy);
-  wallC = mix(wallC, vec3(0.78, 0.75, 0.66), veil * 0.55);
   // rain runs off each sill and leaves ochre streaks down the wall beneath; some sills bleed rust
   float ds = mod(wy0 - fy, fHt);
   float colm = 1.0 - smoothstep(hw * 0.85, hw + 0.18, abs(wx));
@@ -70,6 +72,7 @@ float fSlope = (1.0 - fWall) * (1.0 - fRoof) * step(0.2, fN.y);
   float stain = on * notWin * colm * rs * age * (1.0 - smoothstep(0.1, 1.6, ds));
   wallC *= 1.0 - 0.22 * stain;
   wallC = mix(wallC, wallC * vec3(1.06, 0.96, 0.82), stain * 0.5);
+#ifndef R9LO
   float rustCell = step(0.9, cellR) * on * notWin * (1.0 - smoothstep(hw * 0.25, hw * 0.25 + 0.1, abs(wx))) * (1.0 - smoothstep(0.05, 1.1, ds));
   float rustN = smoothstep(0.35, 0.8, r9n(vec2(fu * 40.0, hy * 1.5 + bId * 9.0)));
   wallC = mix(wallC, vec3(0.34, 0.17, 0.08) * (0.8 + 0.4 * rustN), rustCell * rustN * 0.5);
@@ -78,12 +81,13 @@ float fSlope = (1.0 - fWall) * (1.0 - fRoof) * step(0.2, fN.y);
   float lichen = (TEX == 3 ? 1.0 : 0.0) * fWall * smoothstep(0.94, 1.04, colony) * smoothstep(2.0, 8.0, hy) * (1.0 - inWin) * age;
   wallC = mix(wallC, vec3(0.45, 0.5, 0.25) * (0.6 + 0.4 * r9n(wp * 30.0)), lichen * 0.35);
   fH += lichen * 0.002;
+#endif
 }
 #endif
 // flat roofs: tar membrane with seams, patches, a few reflective coatings, and ponding when it rains
 vec3 roofC = wallC * 0.62;
 if (fRoof > 0.5) {
-  float rr0 = bId * 6.2831;
+  float rr0 = 0.16022 + step(0.5, fract(bId * 3.7)) * 1.5708;
   vec2 rp = vFW.xz, rq = vec2(cos(rr0) * rp.x - sin(rr0) * rp.y, sin(rr0) * rp.x + cos(rr0) * rp.y);
   float rAA = clamp(1.0 - length(fwidth(rq)) * 8.0, 0.0, 1.0);
   vec3 tarC = mix(vec3(0.10, 0.10, 0.105), vec3(0.2, 0.195, 0.19), r9n(rq * 0.35 + bId * 9.0));
@@ -129,49 +133,65 @@ function r11PatchFacade(m, si) {
 }
 { const _s = rcStyleMats; rcStyleMats = function () { const first = !RC.smats, M = _s(); if (first) M.forEach((m, i) => r11PatchFacade(m, i)); return M; }; }
 
+// ---- surface codes per strip ---------------------------------------------------------------------------------------------
+// v27 review fix: v26 picked cobbles per pixel (district circle + world noise), so the change from asphalt to setts cut across
+// streets at random angles, and the junction end-pieces of major roads (atlas column 3) were cobbled too. Now each strip carries
+// its surface in the integer part of uv.x (the atlas repeats, so sampling is unchanged): K = code * 64 + round(width * 2).
+//   code 1 = setts; 2..7 = concrete one-way carriageway with code - 1 lanes; 8..11 = concrete two-way, code - 7 lanes each way.
+const R11_HOODS = [[1700, 100, 640], [1435, 815, 400]];   // Old City, Society Hill / Queen Village
+var rcSurfK = function (o, P, n) {
+  if (o.brg || o.tr || (o.cls !== 3 && o.cls !== 4)) return 0;
+  const mx = P[(n >> 1) * 2], mz = P[(n >> 1) * 2 + 1], hood = R11_HOODS.some(([x, z, r]) => Math.hypot(mx - x, mz - z) < r);
+  const h = rcHash(Math.round(mx * 3.1) * 7919 + Math.round(mz * 1.7));
+  const narrow = o.cls === 4 || o.w <= 6.5;
+  const p = hood ? (narrow ? 0.85 : o.w <= 9 ? 0.35 : 0) : (o.cls === 4 && o.w <= 6 ? 0.12 : 0);
+  return h < p ? 64 + Math.round(o.w * 2) : 0;
+};
+{ const _st = rcStrip; rcStrip = function (arr, P, n, cum, Yc, o) {
+  const u0 = arr.uv.length; _st(arr, P, n, cum, Yc, o);
+  if (o.mode !== 'atlas') return;
+  const K = rcSurfK(o, P, n); if (!K) return;
+  const uv = arr.uv; for (let i = u0; i < uv.length; i += 2) uv[i] += K;
+}; }
+
 // ---- cobblestones: setts in running courses, crowned and polished, water standing in the joints -----------------------------
-// Narrow lanes in Old City and Society Hill are always Belgian block; elsewhere about one lane in four, and the W8 streets in those districts.
 const R11_COBBLE = `float fH = aBig * 0.012 - aTar * 0.003;
-float cobM = 0.0, cobCrown = 0.0;
+float cobM = 0.0, cobCrown = 0.0, rcKind = 0.0, rcW = 0.0, rcU = 0.0;
+vec3 rpmE = vec3(0.0);
 #ifdef USE_MAP
-{
-  float cc = floor(vMapUv.x * 8.0);
-  bool nar = (cc > 2.5 && cc < 3.5) || (cc > 5.5 && cc < 6.5);
-  bool w8 = (cc > 1.5 && cc < 2.5) || cc > 6.5;
-  float hood = max(1.0 - smoothstep(560.0, 760.0, length(ap - vec2(1700.0, 100.0))), 1.0 - smoothstep(320.0, 480.0, length(ap - vec2(1435.0, 815.0))));
-  float pick = nar ? max(step(0.5, hood), step(0.78, surfNoise(ap * 0.0035 + 9.0))) : (w8 ? step(0.5, hood) * step(0.3, surfNoise(ap * 0.006 + 2.0)) : 0.0);
-  pick = max(pick, uCobAll);
-  if (pick > 0.5) {
-    float cW = nar ? (cc < 4.5 ? 5.0 : 6.0) : 8.0;
-    float cat = clamp((fract(vMapUv.x * 8.0) - 0.04) / 0.92, 0.0, 1.0);
-    vec2 cq = vec2(cat * cW, vMapUv.y * ${RC_TILEV.toFixed(1)});
-    float rowC = floor(cq.y / 0.15);
-    float xC = cq.x + 0.11 * mod(rowC, 2.0);
-    vec2 cid = vec2(floor(xC / 0.22), rowC);
-    float cs = surfHash(cid + 3.7);
-    vec2 cl = vec2(fract(xC / 0.22) - 0.5, fract(cq.y / 0.15) - 0.5) * vec2(0.22, 0.15);
-    float ca = (cs - 0.5) * 0.12; cl = mat2(cos(ca), sin(ca), -sin(ca), cos(ca)) * cl;
-    vec2 cqd = abs(cl) - vec2(0.098, 0.064) + 0.03;
-    float cd = length(max(cqd, 0.0)) + min(max(cqd.x, cqd.y), 0.0) - 0.03;
-    float cw = fwidth(cq.y) + fwidth(cq.x);
-    float cAA = clamp(1.0 - cw / 0.14, 0.0, 1.0);
-    float cm = 1.0 - smoothstep(-0.004, 0.004 + cw * 0.6, cd);
-    vec3 st = mix(vec3(0.29, 0.275, 0.27), vec3(0.50, 0.455, 0.41), cs);
-    st = mix(st, vec3(0.34, 0.37, 0.39), 0.7 * smoothstep(0.5, 0.78, cs));
-    st *= 0.88 + 0.25 * surfNoise(cq * 14.0 + cs * 7.0);
-    float crown = 1.0 - exp(-max(-cd, 0.0) * 22.0);
-    vec3 bed = vec3(0.12, 0.11, 0.105) + 0.06 * surfHash(floor(cq * 90.0));
-    float pool = smoothstep(0.4, 0.62, surfNoise(cq * 1.4 + 5.0) + 0.15 * surfNoise(cq * 7.0)) * smoothstep(0.1, 0.7, uWet);
-    bed = mix(bed, mix(uSkyHor, uSkyTop, 0.55) * uReflMix * 0.5 + bed * 0.4, pool);
-    vec3 cobC = mix(vec3(0.30, 0.27, 0.26), mix(bed, st * (0.78 + 0.35 * crown), cm), cAA);
-    float paint = smoothstep(0.32, 0.55, dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15)));
-    cobM = 1.0 - paint * 0.9;
-    diffuseColor.rgb = mix(diffuseColor.rgb, cobC, cobM);
-    fH = mix(fH, (crown * cm * 0.03 + 0.004 * surfNoise(cq * 30.)) * cAA, cobM);
-    cobCrown = crown * cm * cAA;
-  }
+{ float rk = floor(vMapUv.x); rcKind = floor(rk / 64.0 + 0.001); rcW = mod(rk, 64.0) * 0.5; rcU = fract(vMapUv.x); }
+if (abs(rcKind - 1.0) < 0.5 || uCobAll > 0.5) {
+  float cc = floor(rcU * 8.0);
+  float cW = rcKind > 0.5 ? rcW : (cc < 0.5 ? 17.5 : cc < 1.5 ? 12.0 : cc < 2.5 ? 8.0 : cc < 3.5 ? 5.0 : cc < 4.5 ? 13.0 : cc < 5.5 ? 9.0 : cc < 6.5 ? 6.0 : 8.0);
+  float cat = clamp((fract(rcU * 8.0) - 0.04) / 0.92, 0.0, 1.0);
+  vec2 cq = vec2(cat * cW, vMapUv.y * ${RC_TILEV.toFixed(1)});
+  float rowC = floor(cq.y / 0.15);
+  float xC = cq.x + 0.11 * mod(rowC, 2.0);
+  vec2 cid = vec2(floor(xC / 0.22), rowC);
+  float cs = surfHash(cid + 3.7);
+  vec2 cl = vec2(fract(xC / 0.22) - 0.5, fract(cq.y / 0.15) - 0.5) * vec2(0.22, 0.15);
+  float ca = (cs - 0.5) * 0.12; cl = mat2(cos(ca), sin(ca), -sin(ca), cos(ca)) * cl;
+  vec2 cqd = abs(cl) - vec2(0.098, 0.064) + 0.03;
+  float cd = length(max(cqd, 0.0)) + min(max(cqd.x, cqd.y), 0.0) - 0.03;
+  float cw = fwidth(cq.y) + fwidth(cq.x);
+  float cAA = clamp(1.0 - cw / 0.14, 0.0, 1.0);
+  float cm = 1.0 - smoothstep(-0.004, 0.004 + cw * 0.6, cd);
+  vec3 st = mix(vec3(0.29, 0.275, 0.27), vec3(0.50, 0.455, 0.41), cs);
+  st = mix(st, vec3(0.34, 0.37, 0.39), 0.7 * smoothstep(0.5, 0.78, cs));
+  st *= 0.88 + 0.25 * surfNoise(cq * 14.0 + cs * 7.0);
+  float crown = 1.0 - exp(-max(-cd, 0.0) * 22.0);
+  vec3 bed = vec3(0.12, 0.11, 0.105) + 0.06 * surfHash(floor(cq * 90.0));
+  float pool = smoothstep(0.4, 0.62, surfNoise(cq * 1.4 + 5.0) + 0.15 * surfNoise(cq * 7.0)) * smoothstep(0.1, 0.7, uWet);
+  bed = mix(bed, mix(uSkyHor, uSkyTop, 0.55) * uReflMix * 0.5 + bed * 0.4, pool);
+  vec3 cobC = mix(vec3(0.30, 0.27, 0.26), mix(bed, st * (0.78 + 0.35 * crown), cm), cAA);
+  float paint = smoothstep(0.32, 0.55, dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15)));
+  cobM = 1.0 - paint * 0.9;
+  diffuseColor.rgb = mix(diffuseColor.rgb, cobC, cobM);
+  fH = mix(fH, (crown * cm * 0.03 + 0.004 * surfNoise(cq * 30.0)) * cAA, cobM);
+  cobCrown = crown * cm * cAA;
 }
-#endif`;
+#endif
+// r12-surface`;
 {
   const _r11M = rcMats;
   rcMats = function () {
@@ -182,8 +202,12 @@ float cobM = 0.0, cobCrown = 0.0;
       a.onBeforeCompile = sh => {
         base(sh);
         sh.uniforms.uCobAll = R11.cobAll;
-        sh.fragmentShader = sh.fragmentShader.replace('uniform float uLamps;', 'uniform float uLamps;\nuniform float uCobAll;').replace('float fH = aBig * 0.012 - aTar * 0.003;', R11_COBBLE)
-          .replace('#include <lights_fragment_begin>', 'material.roughness = mix(material.roughness, 0.8 - 0.3 * cobCrown, cobM);\n#include <lights_fragment_begin>');
+        sh.fragmentShader = sh.fragmentShader.replace('uniform float uLamps;', 'uniform float uLamps;\nuniform float uCobAll;')
+          // the v24 puddle pass reads the atlas column: strip the surface code first
+          .replace('float ac = floor(vMapUv.x * 8.0), at = clamp((fract(vMapUv.x * 8.0) - 0.04) / 0.92, 0.0, 1.0)', 'float ac = floor(fract(vMapUv.x) * 8.0), at = clamp((fract(fract(vMapUv.x) * 8.0) - 0.04) / 0.92, 0.0, 1.0)')
+          .replace('float fH = aBig * 0.012 - aTar * 0.003;', R11_COBBLE)
+          // min(): a puddle's gloss (set just before) wins over the stones' roughness
+          .replace('#include <lights_fragment_begin>', 'material.roughness = mix(material.roughness, min(material.roughness, 0.8 - 0.3 * cobCrown), cobM);\n#include <lights_fragment_begin>');
       };
     }
     return M;
