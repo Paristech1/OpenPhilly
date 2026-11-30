@@ -21,7 +21,7 @@ window.__r5 = {
 // ================================================================ ON FOOT (v20)
 // Camera-relative movement, jog / sprint (stamina) / stroll, jump, an articulated character, a shoulder camera with a
 // spring arm, getting in and out of vehicles (yours stay where you leave them), pedestrians and a radar.
-const FOOT = { vx: 0, vz: 0, stam: 1, tired: false, ground: true, landT: 0, down: 0, camYaw: 0, camD: 3.6, lookT: -9, jumpQ: 0, slow: false, runW: 0, moveW: 0, airW: 0, turn: 0, idleT: 0, tx: 0, ty: 0, tz: 0, pp: 0, runHold: false, sprint: false };
+const FOOT = { vx: 0, vz: 0, stam: 1, tired: false, ground: true, landT: 0, down: 0, camYaw: 0, camD: 3.6, lookT: -9, jumpQ: 0, slow: false, runW: 0, moveW: 0, airW: 0, turn: 0, idleT: 0, tx: 0, ty: 0, tz: 0, pp: 0, runHold: false, sprint: false, lead: 0, spW: 0 };
 const PARK = { drive: null, cycle: null };
 const r5Ang = a => Math.atan2(Math.sin(a), Math.cos(a));
 const r5Now = () => performance.now() / 1000;
@@ -62,10 +62,11 @@ function r5Human(parent, o = {}) {
 function r5Pose(g, dt) {
   const u = g.userData, F = FOOT, sp = Math.hypot(F.vx, F.vz);
   const k = Math.min(1, dt * 10);
-  F.moveW += (clamp(sp / 1.4, 0, 1) - F.moveW) * k; F.runW += (clamp((sp - 3.9) / 2.6, 0, 1) - F.runW) * k; F.airW += ((F.ground ? 0 : 1) - F.airW) * Math.min(1, dt * 12);
+  F.moveW += (clamp(sp / 1.4, 0, 1) - F.moveW) * k; F.runW += (clamp((sp - 2.0) / 1.5, 0, 1) - F.runW) * k; F.spW += (clamp((sp - 4.6) / 2.0, 0, 1) - F.spW) * k;   // v28: jog from ~2 m/s, sprint on top F.airW += ((F.ground ? 0 : 1) - F.airW) * Math.min(1, dt * 12);
   F.landT = Math.max(0, F.landT - dt * 3.2); F.idleT += dt;
   const w = F.moveW, r = F.runW, a = F.airW, ph = P.phase, land = Math.sin(Math.min(1, F.landT) * Math.PI) * (1 - a);
-  const A = 0.5 * w + 0.42 * r, KB = 0.55 * w + 0.75 * r, k0 = 0.06 * w + 0.3 * r, AA = 0.34 * w + 0.5 * r, e0 = 0.12 + 0.22 * w + 0.95 * r;
+  const sw = F.spW, A = 0.354 * 1.08 * clamp(0.42 + 0.17 * sp, 0.55, 1.7) * w,   // v28: hip swing matched to stride, so the stance foot moves with the ground
+    KB = 0.55 * w + 0.5 * r + 0.3 * sw, k0 = 0.06 * w + 0.2 * r + 0.1 * sw, AA = 0.34 * w + 0.28 * r + 0.28 * sw, e0 = 0.12 + 0.22 * w + 0.66 * r + 0.3 * sw;
   const idle = 1 - w, t = F.idleT;
   let i = 0;
   for (const s of [-1, 1]) {
@@ -81,8 +82,8 @@ function r5Pose(g, dt) {
   const bob = Math.abs(Math.cos(ph)) * (0.022 * w + 0.05 * r);
   u.hips.position.y = 0.94 - 0.035 * w - 0.03 * r + bob - land * 0.2 + idle * Math.sin(t * 1.6) * 0.004;
   u.hips.rotation.set(-(0.02 * w + 0.1 * r) - land * 0.25, Math.sin(ph) * (0.08 * w + 0.1 * r), clamp(-F.turn * 0.05, -0.2, 0.2) * w);
-  u.spine.rotation.set(-(0.03 * w + 0.16 * r) + idle * Math.sin(t * 1.6) * 0.012 + a * 0.12, -Math.sin(ph) * (0.14 * w + 0.16 * r), 0);
-  u.head.rotation.set(0.03 * w + 0.14 * r - a * 0.1, idle * Math.sin(t * 0.37) * 0.3 + Math.sin(ph) * 0.05 * w, 0);
+  u.spine.rotation.set(-(0.03 * w + 0.12 * r + 0.08 * sw) + idle * Math.sin(t * 1.6) * 0.012 + a * 0.12, -Math.sin(ph) * (0.14 * w + 0.16 * r) + F.lead * 0.22, 0);
+  u.head.rotation.set(0.03 * w + 0.1 * r + 0.05 * sw - a * 0.1, idle * Math.sin(t * 0.37) * 0.3 * (1 - Math.min(1, Math.abs(F.lead) * 3)) + Math.sin(ph) * 0.05 * w + F.lead * 0.45, 0);   // head leads the turn
   // knocked down: tip onto the back, then get up
   const d = F.down > 0 ? clamp(Math.min(F.downT * 5, F.down * 1.6), 0, 1) : 0;
   g.rotation.x = d * 1.45; g.position.y = d * 0.16; g.position.z = d * 0.5;
@@ -104,13 +105,15 @@ function r5Foot(dt) {
   const cy = r5ViewYaw(), fwx = -Math.sin(cy), fwz = -Math.cos(cy), rtx = Math.cos(cy), rtz = -Math.sin(cy);
   let wx = fwx * inp.f + rtx * inp.s, wz = fwz * inp.f + rtz * inp.s; const wl = Math.hypot(wx, wz), mag = Math.min(1, wl);
   if (wl > 1e-3) { wx /= wl; wz /= wl; }
+  if (mag > 0.1) F.lead += (clamp(r5Ang(Math.atan2(-wx, -wz) - P.yaw), -1, 1) - F.lead) * Math.min(1, dt * 10); else F.lead *= Math.exp(-dt * 6);   // v28: where we're about to go
   if (F.down > 0) { F.down -= dt; F.downT += dt; wx = wz = 0; }
   const want = (!!(keys.ShiftLeft || keys.ShiftRight) || F.runHold) && mag > 0.4 && F.down <= 0;
   if (F.tired && F.stam > 0.3) F.tired = false;
   F.sprint = want && !F.tired;
   if (F.sprint && F.ground) { F.stam = Math.max(0, F.stam - dt / 10); if (F.stam <= 0) F.tired = true; } else F.stam = Math.min(1, F.stam + dt / (mag > 0.1 ? 7 : 4));
   const top = F.down > 0 ? 0 : F.sprint ? 6.9 : F.slow || mag < 0.55 ? 1.55 : 3.75;
-  const tvx = wx * top * (mag < 0.55 && !F.slow ? 1 : Math.max(mag, 0.6)), tvz = wz * top * (mag < 0.55 && !F.slow ? 1 : Math.max(mag, 0.6));
+  const tk = 1 - 0.4 * clamp(Math.abs(F.lead) / 1.6, 0, 1) * clamp((Math.hypot(F.vx, F.vz) - 2) / 3, 0, 1);   // v28: ease off for a sharp turn at speed
+  const tvx = wx * top * tk * (mag < 0.55 && !F.slow ? 1 : Math.max(mag, 0.6)), tvz = wz * top * tk * (mag < 0.55 && !F.slow ? 1 : Math.max(mag, 0.6));
   const acc = (F.ground ? (mag > 0.05 ? 16 : 22) : 4) * dt, dvx = tvx * (mag > 0.05 ? 1 : 0) - F.vx, dvz = tvz * (mag > 0.05 ? 1 : 0) - F.vz, dl = Math.hypot(dvx, dvz);
   if (dl <= acc) { F.vx += dvx; F.vz += dvz; } else { F.vx += dvx / dl * acc; F.vz += dvz / dl * acc; }
   let sp = Math.hypot(F.vx, F.vz);
@@ -141,7 +144,7 @@ function r5Foot(dt) {
     P.vy -= 21 * dt; P.pos.y += P.vy * dt;
     if (P.pos.y <= g && P.vy <= 0) { F.landT = clamp(-P.vy / 11, 0.3, 1); P.pos.y = g; P.vy = 0; F.ground = true; if (F.landT > 0.85) { F.vx *= 0.4; F.vz *= 0.4; } }
   }
-  P.speed = sp; P.steer = 0; P.phase += dt * sp * Math.PI / (0.74 + 0.5 * F.runW);
+  P.speed = sp; P.steer = 0; P.phase += dt * sp * Math.PI / clamp(0.42 + 0.17 * sp, 0.55, 1.7);   // v28: step length grows with speed (0.66 m strolling, 1.06 m jogging, 1.6 m sprinting)
 }
 
 // ---------- shoulder camera on a spring arm
@@ -361,15 +364,18 @@ function r5PedInit() {
     thigh: new THREE.CapsuleGeometry(0.078, 0.29, 3, 6).translate(0, -0.21, 0), shin: new THREE.CapsuleGeometry(0.06, 0.27, 3, 6).translate(0, -0.2, 0),
     shoe: new THREE.BoxGeometry(0.1, 0.08, 0.26).translate(0, -0.42, -0.05), arm: new THREE.CapsuleGeometry(0.048, 0.46, 3, 6).translate(0, -0.26, 0)
   };
+  const X = typeof r13PedGeo === 'function' ? r13PedGeo() : {}; Object.assign(G, X);   // v28 wardrobe pieces (one per ped)
+  PED.one = new Set(['torso', 'head', 'hair', ...Object.keys(X)]);
   PED.im = {};
-  for (const k in G) { const im = new THREE.InstancedMesh(G[k], M(), N * (k === 'torso' || k === 'head' || k === 'hair' ? 1 : 2)); im.frustumCulled = false; im.castShadow = k === 'torso' || k === 'thigh' || k === 'shin'; im.count = 0; scene.add(im); PED.im[k] = im; }
+  for (const k in G) { const im = new THREE.InstancedMesh(G[k], X[k] && X[k].userData.mat ? X[k].userData.mat() : M(), N * (PED.one.has(k) ? 1 : 2)); im.frustumCulled = false; im.castShadow = k === 'torso' || k === 'thigh' || k === 'shin' || k === 'coat'; im.count = 0; scene.add(im); PED.im[k] = im; }
   const R = mulberry32(4471), pk = a => a[Math.floor(R() * a.length)], col = new THREE.Color();
   for (let i = 0; i < N; i++) {
     const p = { on: false, x: 0, y: 0, z: 0, yaw: 0, rd: null, s: 0, dir: 1, side: 1, v: 0, v0: 1.15 + R() * 0.5, ph: R() * 6, h: 0.92 + R() * 0.14, wait: 0, flee: 0, fx: 0, fz: 0, down: 0, kx: 0, kz: 0, cool: R() * 3, mv: 0 };
-    PED.list.push(p);
+    PED.list.push(p); p.i = i;
     const skin = pk(R5_SKIN), top = pk(R5_TOP), bot = pk(R5_BOT), sleeves = R() < 0.6;
     PED.im.torso.setColorAt(i, col.set(top)); PED.im.head.setColorAt(i, col.set(skin)); PED.im.hair.setColorAt(i, col.set(pk(R5_HAIR)));
     for (const j of [0, 1]) { PED.im.thigh.setColorAt(2 * i + j, col.set(bot)); PED.im.shin.setColorAt(2 * i + j, col.set(R() < 0.15 ? skin : bot)); PED.im.shoe.setColorAt(2 * i + j, col.set(R() < 0.5 ? '#e8e6e0' : '#1c1c1f')); PED.im.arm.setColorAt(2 * i + j, col.set(sleeves ? top : skin)); }
+    if (typeof r13Dress === 'function') r13Dress(p);
   }
 }
 function r5PedPath(p, s, out) {   // point on the ped's sidewalk line at arc length s
@@ -385,7 +391,7 @@ function r5PedSpawn(p) {
     const [x, z] = r5PedPath(p, p.s, _pp), d = Math.hypot(x - P.pos.x, z - P.pos.z);
     if (d < 30 || d > 165 || isWater(x, z) || rcTrMaskV(x, z) > 100) continue;
     const y = groundAt(x, z, PED.rp[4] + 0.6); if (Math.abs(y - PED.rp[4]) > 1.5 || r5Blocked(x, z, y)) continue;
-    Object.assign(p, { on: true, x, z, y, yaw: Math.atan2(-PED.rp[2] * p.dir, -PED.rp[3] * p.dir), v: p.v0, wait: 0, flee: 0, down: 0, kx: 0, kz: 0 }); return;
+    Object.assign(p, { on: true, x, z, y, yaw: Math.atan2(-PED.rp[2] * p.dir, -PED.rp[3] * p.dir), v: p.v0, wait: 0, flee: 0, down: 0, kx: 0, kz: 0 }); if (typeof r13Dress === 'function') r13Dress(p); return;
   }
 }
 function r5PedNext(p) {
@@ -408,7 +414,7 @@ function r5Peds(dt, t) {
   }
   const active = Math.round(PED.N * (timeId === 'night' ? 0.45 : 1) * (RAIN.on ? 0.6 : 1));
   const drv = P.mode === 'drive' || P.mode === 'cycle', pyaw = P.yaw, cfx = -Math.sin(pyaw), cfz = -Math.cos(pyaw), cs = Math.abs(P.speed), hw = drv && P.mode === 'drive' ? rigs.drive.dims.w / 2 : 0.4, hl = drv && P.mode === 'drive' ? rigs.drive.dims.len / 2 : 0.9;
-  const im = PED.im, hideP = i => { for (const k in im) { if (k === 'torso' || k === 'head' || k === 'hair') im[k].setMatrixAt(i, _hide); else { im[k].setMatrixAt(2 * i, _hide); im[k].setMatrixAt(2 * i + 1, _hide); } } };
+  const im = PED.im, hideP = i => { for (const k in im) { if (PED.one.has(k)) im[k].setMatrixAt(i, _hide); else { im[k].setMatrixAt(2 * i, _hide); im[k].setMatrixAt(2 * i + 1, _hide); } } };
   for (let i = 0; i < PED.list.length; i++) {
     const p = PED.list[i];
     if (!p.on) { p.cool -= dt; if (i < active && p.cool <= 0 && !cine) { p.cool = 0.3 + Math.random(); r5PedSpawn(p); } if (!p.on) { hideP(i); continue; } }
@@ -436,16 +442,16 @@ function r5Peds(dt, t) {
         const [ax, az] = r5PedPath(p, clamp(p.s + p.dir * 1.2, 0, p.rd.L), _pp), dx = ax - p.x, dz = az - p.z, d = Math.hypot(dx, dz);
         if (d < 2.2) { p.s += p.v0 * dt * p.dir; if (p.s > p.rd.L || p.s < 0) r5PedNext(p); }
         if (d > 0.05) { const st = Math.min(d, p.v0 * dt * (d > 2.2 ? 1.25 : 1)); p.x += dx / d * st; p.z += dz / d * st; p.yaw += r5Ang(Math.atan2(-dx, -dz) - p.yaw) * Math.min(1, dt * 7); }
-        if (Math.random() < dt * 0.012) p.wait = 2 + Math.random() * 5;
+        if (Math.random() < dt * (p.stopR ?? 0.012)) p.wait = (p.stopT || 2) + Math.random() * (p.stopT2 || 5);
       }
       p.v += (tv - p.v) * Math.min(1, dt * 6);
     }
     p.y = groundAt(p.x, p.z, p.y + 0.6) + (typeof r5WalkLift === 'function' ? r5WalkLift(p.x, p.z) : 0);
-    p.ph += dt * p.v * Math.PI / (p.v > 3 ? 1.1 : 0.72);
+    p.ph += dt * p.v * Math.PI / ((p.v > 3 ? 1.1 : 0.72) * (p.st || 1));   // v28: each ped keeps its own stride
     // ---- instance matrices
     const w = Math.min(1, p.v / 1.2), run = p.v > 3 ? 1 : 0, dn = p.down > 0 ? clamp(Math.min((6.5 - p.down) * 6, p.down * 1.4), 0, 1) : 0;
-    _pe.set(dn * 1.45 - run * 0.2, p.yaw, 0); _pq.setFromEuler(_pe); _pv.set(p.x, p.y + dn * 0.14 + Math.abs(Math.cos(p.ph)) * 0.02 * w, p.z); _ps.set(p.h, p.h, p.h); _mB.compose(_pv, _pq, _ps);
-    im.torso.setMatrixAt(n, _mB); im.head.setMatrixAt(n, _mB); im.hair.setMatrixAt(n, _mB);
+    _pe.set(dn * 1.45 - run * 0.2, p.yaw, 0); _pq.setFromEuler(_pe); _pv.set(p.x, p.y + dn * 0.14 + Math.abs(Math.cos(p.ph)) * 0.02 * w, p.z); _ps.set(p.h * (p.bw || 1), p.h, p.h * (p.bw || 1)); _mB.compose(_pv, _pq, _ps);
+    im.torso.setMatrixAt(n, _mB); im.head.setMatrixAt(n, _mB); im.hair.setMatrixAt(n, _mB); if (typeof r13PedMats === 'function') r13PedMats(p, n, _mB, im);
     for (const j of [0, 1]) {
       const sg = j ? 1 : -1, sn = Math.sin(p.ph + (j ? Math.PI : 0)), cs2 = Math.cos(p.ph + (j ? Math.PI : 0)), A = (0.48 + run * 0.35) * w;
       _mT.makeRotationX(sn * A); _mT.setPosition(sg * 0.09, 0.9, 0); _mA.multiplyMatrices(_mB, _mT); im.thigh.setMatrixAt(2 * n + j, _mA);
