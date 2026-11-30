@@ -46,11 +46,11 @@ const W7 = {
   base: null, rainOn: false, shadowOk: true, t: 0,
   cfg: { mode: 'normal', sound: true, wx: 'clear' }
 };
-try { Object.assign(W7.cfg, JSON.parse(localStorage.getItem('slopWx') || '{}')); } catch (e) {}
+try { Object.assign(W7.cfg, JSON.parse(localStorage.getItem('ppWx') || '{}')); } catch (e) {}
 if (!WX[W7.cfg.wx]) W7.cfg.wx = 'clear';
 if (!(W7.cfg.mode in WX_SPEED)) W7.cfg.mode = 'normal';
 W7.cur = W7.next = W7.cfg.wx;
-const r7Save = () => { W7.cfg.wx = W7.next; try { localStorage.setItem('slopWx', JSON.stringify(W7.cfg)); } catch (e) {} };
+const r7Save = () => { W7.cfg.wx = W7.next; try { localStorage.setItem('ppWx', JSON.stringify(W7.cfg)); } catch (e) {} };
 window.__wx = W7;
 if (window.__r5) window.__r5.player = () => ({ mode: P.mode, speed: P.speed, x: P.pos.x, z: P.pos.z, yaw: P.yaw, cam: camMode, sprint: !!keys.ShiftRight });
 const r7Smooth = k => k * k * (3 - 2 * k);
@@ -353,7 +353,7 @@ function r7Coronas(dt, t) {
 
 // ---------------------------------------------------------------- per-context camera (on foot / road vehicles / aircraft)
 const CAMX = { foot: null, road: null, air: null };
-try { Object.assign(CAMX, JSON.parse(localStorage.getItem('slopCam') || '{}')); } catch (e) {}
+try { Object.assign(CAMX, JSON.parse(localStorage.getItem('ppCam') || '{}')); } catch (e) {}
 const r7Ctx = m => m === 'walk' ? 'foot' : m === 'fly' ? 'air' : 'road';
 const r7Follow = id => FOLLOW.some(f => f.id === id);
 const r7BaseSetMode = setMode;
@@ -363,10 +363,10 @@ setMode = (m, quiet) => {
   r7BaseSetMode(m, quiet);
   const want = CAMX[r7Ctx(P.mode)];
   if (P.mode !== was && want && r7Follow(want) && r7Follow(camMode) && want !== camMode) { camMode = want; autoT = 0; refreshPanel(); }
-  try { localStorage.setItem('slopCam', JSON.stringify(CAMX)); } catch (e) {}
+  try { localStorage.setItem('ppCam', JSON.stringify(CAMX)); } catch (e) {}
 };
 const r7BaseSetCam = setCam;
-setCam = (id, idx) => { r7BaseSetCam(id, idx); if (r7Follow(id)) { CAMX[r7Ctx(P.mode)] = id; try { localStorage.setItem('slopCam', JSON.stringify(CAMX)); } catch (e) {} } };
+setCam = (id, idx) => { r7BaseSetCam(id, idx); if (r7Follow(id)) { CAMX[r7Ctx(P.mode)] = id; try { localStorage.setItem('ppCam', JSON.stringify(CAMX)); } catch (e) {} } };
 
 // ---------------------------------------------------------------- hooks
 const r7BaseSetTime = setTime;

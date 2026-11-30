@@ -1,4 +1,4 @@
-# OpenPhilly (Slop Philadelphia)
+# OpenPhilly (Philly Philly)
 
 A Philadelphia remix of mrdoob's Slop New York (MIT): an explorable 3D Center City in a single self-contained three.js page.
 

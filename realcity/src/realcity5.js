@@ -1,3 +1,5 @@
+// v27: the game is now Philly Philly; carry saved settings over from the old storage keys once
+try { for (const [a, b] of [['slopQ', 'ppQ'], ['slopPad', 'ppPad'], ['slopWx', 'ppWx'], ['slopCam', 'ppCam'], ['slopSafe', 'ppSafe']]) { const v = localStorage.getItem(a); if (v !== null && localStorage.getItem(b) === null) localStorage.setItem(b, v); localStorage.removeItem(a); } } catch (e) {}
 // v20 (Nov 9): on-foot overhaul + road realism. Loaded after realcity4.js, before boot().
 window.__hl = /[?&]hl\b/.test(location.search);
 window.__r5 = {

@@ -1,4 +1,4 @@
-"""Walt Whitman Bridge (I-76 over the Delaware) for Slop Philadelphia. Self-contained bmesh build.
+"""Walt Whitman Bridge (I-76 over the Delaware) for Philly Philly. Self-contained bmesh build.
 Game frame: origin C = (2913.0, 5223.3), axis 12.45 deg (u towards NJ), v = (-uz, ux). Blender: X = game x, Y = -game z, Z = up.
 Run inside Blender (adds collection 'WWB'); with --export PATH also writes a GLB (headless bpy)."""
 import bpy, bmesh, math, sys

@@ -15,8 +15,8 @@ const PAD = {
   f: 0, s: 0, u: 0, boost: false, sprint: false, ui: false, menuI: 0, rep: 0, repDir: 0, lastSpd: 0, rumbleT: 0, warned: false,
   cfg: { invert: false, rumble: true, sens: 1 }
 };
-try { Object.assign(PAD.cfg, JSON.parse(localStorage.getItem('slopPad') || '{}')); } catch (e) {}
-const r6Save = () => { try { localStorage.setItem('slopPad', JSON.stringify(PAD.cfg)); } catch (e) {} };
+try { Object.assign(PAD.cfg, JSON.parse(localStorage.getItem('ppPad') || '{}')); } catch (e) {}
+const r6Save = () => { try { localStorage.setItem('ppPad', JSON.stringify(PAD.cfg)); } catch (e) {} };
 window.__pad = PAD;
 const R6_MODES = ['walk', 'drive', 'cycle', 'fly'];
 

@@ -8,11 +8,11 @@ const M8 = {
   phone: isTouch,
   safe: false,
   cap: 10,          // most city tiles a phone keeps (each built tile is ~25–30 MB of geometry)
-  crashKey: 'slopRun',
+  crashKey: 'ppRun',
 };
 try {   // the last visit never reached pagehide: the tab was killed (usually out of memory)
   if (M8.phone && sessionStorage.getItem(M8.crashKey) === '1') M8.safe = true;
-  if (localStorage.getItem('slopSafe') === '1') { M8.safe = true; localStorage.removeItem('slopSafe'); }
+  if (localStorage.getItem('ppSafe') === '1') { M8.safe = true; localStorage.removeItem('ppSafe'); }
   sessionStorage.setItem(M8.crashKey, '1');
   addEventListener('pagehide', () => { try { sessionStorage.removeItem(M8.crashKey); } catch (e) {} });
 } catch (e) {}
@@ -93,7 +93,7 @@ rcPackStream = function () {
 // lost graphics context (the GPU ran out of memory): reload once in safe mode instead of a frozen black screen
 renderer.domElement.addEventListener('webglcontextlost', e => {
   e.preventDefault();
-  try { localStorage.setItem('slopSafe', '1'); sessionStorage.removeItem(M8.crashKey); } catch (err) {}
+  try { localStorage.setItem('ppSafe', '1'); sessionStorage.removeItem(M8.crashKey); } catch (err) {}
   status('Graphics memory ran out. Restarting in lighter mode…');
   const ld = $('loader'); if (ld) ld.style.display = '';
   setTimeout(() => location.reload(), 1200);
