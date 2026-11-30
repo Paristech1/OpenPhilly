@@ -85,11 +85,11 @@ kbd{font-family:var(--mono);font-size:10px;color:var(--dim);border:1px solid var
 #realAttr{position:fixed;left:50%;bottom:calc(6px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:25;font:500 10px var(--body);color:#fff;text-shadow:0 1px 2px #000;max-width:80vw;text-align:center;pointer-events:none;opacity:.85}
 #toast{position:fixed;left:50%;top:calc(118px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:30;padding:9px 14px;border-radius:12px;font:500 13px var(--body);pointer-events:none;transition:opacity .3s;white-space:nowrap}
 
-/* loader */
-#loader{position:fixed;inset:0;z-index:50;background:radial-gradient(120% 80% at 50% 110%, #2a1d46 0%, #0d0b12 60%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;transition:opacity .6s}
-#loader .seal{width:64px;height:64px;font-size:20px}
-#loader h2{margin:0;font:800 clamp(34px,8vw,64px)/.95 var(--display);text-transform:uppercase;letter-spacing:.01em}
-#loadStatus{font:500 13px var(--mono);color:var(--dim)}
+/* loader: launch art; the blurred copy fills the sides on wide screens */
+#loader{position:fixed;inset:0;z-index:50;background:#000;overflow:hidden;transition:opacity .6s}
+#loader::before{content:"";position:absolute;inset:-40px;background:url('assets/philly-philly-splash.webp') center/cover;filter:blur(24px) brightness(.4)}
+#loader img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#loadStatus{position:absolute;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);padding:10px 18px;border-radius:14px;background:rgba(0,0,0,.8);color:#e8d5a8;font:500 13px var(--mono);text-align:center}
 
 @media (max-width:640px){
   #brand{padding:6px 12px 6px 6px}
@@ -114,7 +114,7 @@ kbd{font-family:var(--mono);font-size:10px;color:var(--dim);border:1px solid var
 
 <canvas id="c" tabindex="0" aria-label="3D view of Philadelphia"></canvas>
 
-<div id="loader"><div class="seal">PHL</div><h2>Philly<br>Philly</h2><div id="loadStatus">Loading three.js…</div></div>
+<div id="loader"><img src="assets/philly-philly-splash.webp" alt="Philly Philly" width="896" height="1200" fetchpriority="high"><div id="loadStatus">Loading three.js…</div></div>
 
 <header id="brand" class="hud glass"><div class="seal">PHL</div><div style="min-width:0"><h1>Philly Philly</h1><p id="loc">Broad St &amp; Spruce St</p></div></header>
 
